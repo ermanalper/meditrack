@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Audit log - MediTrack{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Audit log</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-2">
+        <label class="form-label" for="operation">Operation</label>
+        <select class="form-select" id="operation" name="operation">
+            <option value="">All</option>
+            {% for o in ["UPDATE", "DELETE"] %}
+            <option {{ 'selected' if o == filters.operation }}>{{ o }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="record_id">Record no</label>
+        <input class="form-control" id="record_id" name="record_id" value="{{ filters.record_id or '' }}">
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="changed_by">User</label>
+        <input class="form-control" id="changed_by" name="changed_by" value="{{ filters.changed_by or '' }}">
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="from_date">From</label>
+        <input class="form-control" type="date" id="from_date" name="from_date" value="{{ filters.from_date or '' }}">
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="to_date">To</label>
+        <input class="form-control" type="date" id="to_date" name="to_date" value="{{ filters.to_date or '' }}">
+    </div>
+    <div class="col-md-2">
+        <button class="btn btn-primary w-100">Filter</button>
+    </div>
+</form>
+
+<table class="table table-striped bg-white">
+    <thead>
+    <tr><th>Time</th><th>User</th><th>Table</th><th>Record</th><th>Operation</th><th>Changes</th></tr>
+    </thead>
+    <tbody>
+    {% for e in entries %}
+    <tr>
+        <td class="text-nowrap">{{ e.ChangedAt.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td>{{ e.ChangedBy }}</td>
+        <td>{{ e.TableName }}</td>
+        <td>{{ e.RecordID }}</td>
+        <td>{{ e.Operation }}</td>
+        <td class="text-break">{{ e.Changes or '' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No entries found.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

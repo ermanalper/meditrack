@@ -4,7 +4,7 @@ import config
 import db
 from auth import get_current_user, login_required, login_user, logout_user, verify_password
 from menu import MENU
-from routes import appointments, dashboard, patients, staff
+from routes import appointments, audit, dashboard, patients, staff
 app = Flask(__name__)
 app.secret_key = config.SECRET_KEY
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"  # other sites cannot send forms as our user
@@ -12,6 +12,7 @@ app.register_blueprint(appointments.bp)
 app.register_blueprint(patients.bp)
 app.register_blueprint(dashboard.bp)
 app.register_blueprint(staff.bp)
+app.register_blueprint(audit.bp)
 
 
 @app.context_processor

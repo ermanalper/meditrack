@@ -3,13 +3,18 @@ from datetime import date, datetime
 from typing import Any
 
 import pyodbc
+from flask import has_request_context, session
 
 import config
 
 Row = dict[str, Any]
 
 def get_connection():
-    return pyodbc.connect(config.DB_CONNECTION, autocommit=True)
+    conn = pyodbc.connect(config.DB_CONNECTION, autocommit=True)
+    if has_request_context() and "username" in session:
+        # only a name for AuditLog.ChangedBy, it gives no permissions
+        conn.execute("EXEC sp_set_session_context N'AppUser', ?", session["username"])
+    return conn
 
 def query(sql: str, *params: Any) -> list[Row]:
     with closing(get_connection()) as conn:
@@ -83,6 +88,16 @@ def get_staff() -> list[Row]:
 def get_staff_member(staff_id: int) -> Row | None:
     rows = query("SELECT * FROM dbo.vw_StaffList WHERE StaffID = ?", staff_id)
     return rows[0] if rows else None
+
+def get_audit_log(operation: str | None, record_id: str | None, changed_by: str | None,
+                  from_date: date | None, to_date: date | None) -> list[Row]:
+    # shortcut: shows the newest 200 entries, add paging when that is not enough
+    return query("""DECLARE @op varchar(10) = ?, @record varchar(50) = ?, @by nvarchar(128) = ?, @from date = ?, @to date = ?;
+                    SELECT TOP (200) * FROM dbo.vw_AuditLog
+                    WHERE (@op IS NULL OR Operation = @op) AND (@record IS NULL OR RecordID = @record)
+                      AND (@by IS NULL OR ChangedBy = @by) AND (@from IS NULL OR ChangedAt >= @from)
+                      AND (@to IS NULL OR ChangedAt < DATEADD(day, 1, @to))
+                    ORDER BY AuditID DESC""", operation, record_id, changed_by, from_date, to_date)
 # VIEWS END
 
 # STORED PROCEDURES BEGIN
