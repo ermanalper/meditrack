@@ -1,6 +1,6 @@
 # role -> [(label, endpoint)]; the first one is the page that opens after login
 MENU = {
-    "receptionist": [("Appointments", "appointments.index")],
+    "receptionist": [("Appointments", "appointments.index"), ("Patients", "patients.index")],
     "doctor": [("My appointments", "appointments.index")],
     "clinic_manager": [("Appointments", "appointments.index")],
     "patient": [("My appointments", "appointments.index")],

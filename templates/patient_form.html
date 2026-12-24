@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% set heading = "Edit patient " ~ patient_id if patient_id else "New patient" %}
+{% block title %}{{ heading }} - MediTrack{% endblock %}
+
+{% macro text(name, label, max, required=true, type="text") %}
+<div class="col-md-4">
+    <label class="form-label" for="{{ name }}">{{ label }}</label>
+    <input class="form-control" type="{{ type }}" id="{{ name }}" name="{{ name }}" maxlength="{{ max }}"
+           value="{{ patient[name] or '' }}" {{ 'required' if required }}>
+</div>
+{% endmacro %}
+
+{% block content %}
+<h1 class="h4 mb-3">{{ heading }}</h1>
+
+<form method="post" class="row g-3">
+    <div class="col-md-4">
+        <label class="form-label" for="IdentityNo">Identity no</label>
+        <input class="form-control" id="IdentityNo" name="IdentityNo" value="{{ patient.IdentityNo or '' }}"
+               maxlength="11" pattern="[0-9]{11}" title="11 digits"
+               {% if patient_id %}placeholder="Leave empty to keep it"{% else %}required{% endif %}>
+    </div>
+    {{ text("FirstName", "First name", 50) }}
+    {{ text("LastName", "Last name", 50) }}
+    <div class="col-md-4">
+        <label class="form-label" for="BirthDate">Birth date</label>
+        <input class="form-control" type="date" id="BirthDate" name="BirthDate" value="{{ patient.BirthDate or '' }}" required>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="Sex">Sex</label>
+        <select class="form-select" id="Sex" name="Sex" required>
+            <option value="">Choose</option>
+            {% for s in sexes %}
+            <option {{ 'selected' if s == patient.Sex }}>{{ s }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="BloodType">Blood type (optional)</label>
+        <select class="form-select" id="BloodType" name="BloodType">
+            <option value="">Unknown</option>
+            {% for b in blood_types %}
+            <option {{ 'selected' if b == patient.BloodType }}>{{ b }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    {{ text("Email", "Email (optional)", 40, required=false, type="email") }}
+    {{ text("Street", "Street", 100) }}
+    {{ text("District", "District", 50) }}
+    {{ text("City", "City", 50) }}
+    {{ text("PostalCode", "Postal code", 20) }}
+    <div class="col-12">
+        <button class="btn btn-primary">Save</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('patients.index') }}">Back</a>
+    </div>
+</form>
+{% endblock %}

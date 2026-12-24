@@ -42,6 +42,10 @@ def get_user(username: str) -> Row | None:
 def get_patients() -> list[Row]:
     return query("SELECT * FROM dbo.vw_PatientsWoIdNo ORDER BY FirstName, LastName")
 
+def get_patient(patient_id: int) -> Row | None:
+    rows = query("SELECT * FROM dbo.vw_PatientsWoIdNo WHERE PatientID = ?", patient_id)
+    return rows[0] if rows else None
+
 def get_doctors() -> list[Row]:
     return query("""SELECT StaffID, Title, FirstName, LastName, Specialty FROM dbo.Staff
                     WHERE StaffType = 'doctor' AND IsActive = 1 ORDER BY FirstName, LastName""")
@@ -93,6 +97,17 @@ def postpone_appointment(appointment_id: int, new_start: datetime) -> tuple[int,
 def cancel_appointment(appointment_id: int, reason: str) -> int:
     # return code: 0 = cancelled, 1 = invalid reason, 3 = not found or not scheduled
     return call("sp_CancelAppointment", appointment_id, reason)[0]
+
+def save_patient(patient_id: int | None, p: Row) -> tuple[int, int | None]:
+    # patient_id None = add; IdentityNo None on edit = keep the old number
+    # return code: 0 = saved, 1 = identity number belongs to another patient, 3 = not found
+    return call("sp_SavePatient", patient_id, p["IdentityNo"], p["FirstName"], p["LastName"], p["BirthDate"],
+                p["Sex"], p["Email"], p["Street"], p["District"], p["City"], p["PostalCode"], p["BloodType"],
+                returns_id=True)
+
+def delete_patient(patient_id: int) -> int:
+    # return code: 0 = deleted, 2 = has appointments or policies, 3 = not found
+    return call("sp_DeletePatient", patient_id)[0]
 # STORED PROCEDURES END
 
 # FUNCTIONS BEGIN

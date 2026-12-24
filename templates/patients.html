@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Patients - MediTrack{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Patients</h1>
+<a class="btn btn-primary mb-3" href="{{ url_for('patients.new') }}">New patient</a>
+
+<table class="table table-striped bg-white">
+    <thead>
+    <tr><th>#</th><th>Identity no</th><th>Name</th><th>Age</th><th>Sex</th><th>Email</th><th>City</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for p in patients %}
+    <tr>
+        <td>{{ p.PatientID }}</td>
+        <td>{{ p.IdentityNo }}</td>
+        <td>{{ p.FirstName }} {{ p.LastName }}</td>
+        <td>{{ p.Age }}</td>
+        <td>{{ p.Sex }}</td>
+        <td>{{ p.Email or '' }}</td>
+        <td>{{ p.City }}</td>
+        <td>
+            <form method="post" class="d-flex gap-2" onsubmit="return confirm('Delete this patient?')"
+                  action="{{ url_for('patients.delete', patient_id=p.PatientID) }}">
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('patients.edit', patient_id=p.PatientID) }}">Edit</a>
+                <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8">No patients found.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
