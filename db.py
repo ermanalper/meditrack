@@ -61,6 +61,21 @@ def get_doctor_patient(doctor_id: int, patient_id: int) -> Row | None:
     # None = this patient is not a patient of this doctor
     rows = query("SELECT * FROM dbo.vw_DoctorPatients WHERE DoctorID = ? AND PatientID = ?", doctor_id, patient_id)
     return rows[0] if rows else None
+
+def get_branch_summary() -> list[Row]:
+    return query("SELECT * FROM dbo.vw_BranchAppointmentsSummary ORDER BY BranchName")
+
+def get_monthly_income() -> list[Row]:
+    # only the month totals of the ROLLUP; the 'TOTAL' row sorts last
+    return query("""SELECT * FROM dbo.vw_MonthlyIncome
+                    WHERE Branch = 'All branches' AND Specialty = 'All specialties' ORDER BY [Month]""")
+
+def get_critical_stock() -> list[Row]:
+    # the view has one row per supplier, 1 = the cheapest
+    return query("SELECT * FROM dbo.vw_CriticalStock WHERE PriceRank = 1 ORDER BY Branch, Item")
+
+def get_rescheduled_chains() -> list[Row]:
+    return query("SELECT * FROM dbo.vw_RescheduledAppointmentsChain ORDER BY FirstAppointmentID, Level")
 # VIEWS END
 
 # STORED PROCEDURES BEGIN

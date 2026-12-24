@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - MediTrack{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Dashboard</h1>
+
+<h2 class="h5">Appointments by branch</h2>
+<table class="table table-striped bg-white mb-4">
+    <thead>
+    <tr><th>Branch</th><th>Total</th><th>Scheduled</th><th>Completed</th><th>Cancelled</th><th>No-show</th><th>No-show %</th></tr>
+    </thead>
+    <tbody>
+    {% for r in branches %}
+    <tr>
+        <td>{{ r.BranchName }}</td>
+        <td>{{ r.TotalAppointments }}</td>
+        <td>{{ r.Scheduled }}</td>
+        <td>{{ r.Completed }}</td>
+        <td>{{ r.Cancelled }}</td>
+        <td>{{ r.NoShow }}</td>
+        <td>{{ r.NoShowPercentage if r.NoShowPercentage is not none else '-' }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h2 class="h5">Monthly income (TRY)</h2>
+<table class="table table-striped bg-white mb-4">
+    <thead>
+    <tr><th>Month</th><th>Invoices</th><th>Revenue</th><th>Insurer part</th><th>Patient part</th></tr>
+    </thead>
+    <tbody>
+    {% for r in income %}
+    <tr {% if r.Month == 'TOTAL' %}class="fw-bold"{% endif %}>
+        <td>{{ r.Month }}</td>
+        <td>{{ r.Invoices }}</td>
+        <td>{{ "{:,.2f}".format(r.Revenue) }}</td>
+        <td>{{ "{:,.2f}".format(r.InsurerPart) }}</td>
+        <td>{{ "{:,.2f}".format(r.PatientPart) }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h2 class="h5">Critical stock</h2>
+<table class="table table-striped bg-white mb-4">
+    <thead>
+    <tr><th>Branch</th><th>Item</th><th>On hand</th><th>Critical level</th><th>On order</th><th>Cheapest supplier</th></tr>
+    </thead>
+    <tbody>
+    {% for r in stock %}
+    <tr>
+        <td>{{ r.Branch }}</td>
+        <td>{{ r.Item }}</td>
+        <td>{{ r.QuantityOnHand }} {{ r.Unit }}</td>
+        <td>{{ r.CriticalLevel }}</td>
+        <td>{{ r.OnOrderQty }}</td>
+        <td>{{ r.Supplier or '-' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No item is under its critical level.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h2 class="h5">Rescheduled appointments</h2>
+<table class="table table-striped bg-white">
+    <thead>
+    <tr><th>Chain</th><th>Patient</th><th>Date</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+    {% for r in chains %}
+    <tr>
+        <td>{{ r.Path }}</td>
+        <td>{{ r.FirstName }} {{ r.LastName }}</td>
+        <td>{{ r.AppointmentStart.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td>{{ r.Status }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No rescheduled appointments.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
