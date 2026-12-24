@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}New appointment - MediTrack{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">New appointment</h1>
+
+{# another doctor or date: the old times are not valid, so the booking form goes away #}
+<form method="get" class="row g-2 align-items-end mb-4" onchange="document.getElementById('book')?.remove()">
+    <div class="col-md-5">
+        <label class="form-label" for="doctor_id">Doctor</label>
+        <select class="form-select" id="doctor_id" name="doctor_id" required>
+            <option value="">Choose a doctor</option>
+            {% for d in doctors %}
+            <option value="{{ d.StaffID }}" {{ 'selected' if d.StaffID == doctor_id }}>{{ d.Title }} {{ d.FirstName }} {{ d.LastName }} ({{ d.Specialty }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="day">Date</label>
+        <input class="form-control" type="date" id="day" name="day" value="{{ day or '' }}" required>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-outline-primary w-100">Show free slots</button>
+    </div>
+</form>
+<script>
+    // past days cannot be chosen (sv-SE writes the date as yyyy-mm-dd)
+    document.getElementById('day').min = new Date().toLocaleDateString('sv-SE');
+</script>
+
+{% if slots %}
+<form method="post" id="book" class="row g-2 align-items-end">
+    <input type="hidden" name="doctor_id" value="{{ doctor_id }}">
+    <div class="col-md-2">
+        <label class="form-label" for="start">Time</label>
+        <select class="form-select" id="start" name="start">
+            {% for s in slots %}
+            <option value="{{ s.SlotStart.isoformat() }}">{{ s.SlotStart.strftime("%H:%M") }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="patient_id">Patient</label>
+        <select class="form-select" id="patient_id" name="patient_id" required>
+            <option value="">Choose a patient</option>
+            {% for p in patients %}
+            <option value="{{ p.PatientID }}">{{ p.FirstName }} {{ p.LastName }} ({{ p.IdentityNo }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="channel">Channel</label>
+        <select class="form-select" id="channel" name="channel">
+            {% for c in channels %}
+            <option>{{ c }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100">Book</button>
+    </div>
+</form>
+{% elif doctor_id and day %}
+<p>No free slots on this day.</p>
+{% endif %}
+{% endblock %}

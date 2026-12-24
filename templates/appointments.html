@@ -2,6 +2,9 @@
 {% block title %}Appointments - MediTrack{% endblock %}
 {% block content %}
 <h1 class="h4 mb-3">Appointments</h1>
+{% if session.role == "receptionist" %}
+<a class="btn btn-primary mb-3" href="{{ url_for('appointments.new') }}">New appointment</a>
+{% endif %}
 
 <form method="get" class="row g-2 align-items-end mb-3">
     <div class="col-md-3">

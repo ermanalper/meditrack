@@ -1,5 +1,5 @@
 from contextlib import closing
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 import pyodbc
@@ -39,6 +39,12 @@ def get_user(username: str) -> Row | None:
         raise Exception("Multiple users with the same username")
     return rows[0] if rows else None
 # VIEWS BEGIN
+def get_patients() -> list[Row]:
+    return query("SELECT * FROM dbo.vw_PatientsWoIdNo ORDER BY FirstName, LastName")
+
+def get_doctors() -> list[Row]:
+    return query("""SELECT StaffID, Title, FirstName, LastName, Specialty FROM dbo.Staff
+                    WHERE StaffType = 'doctor' AND IsActive = 1 ORDER BY FirstName, LastName""")
 # VIEWS END
 
 # STORED PROCEDURES BEGIN
@@ -60,4 +66,23 @@ def search_appointments(patient_name: str | None, patient_id: int | None, doctor
 
 def record_login(user_id: int) -> None:
     call("sp_RecordLogin", user_id)
+
+'''
+@PatientID int,
+@DoctorID int,
+@AppointmentStart datetime2,
+@Channel varchar(20),
+@RegisteredByStaffID int = NULL,
+@AppointmentID int OUTPUT
+'''
+def book_appointment(patient_id: int, doctor_id: int, appointment_start: datetime, channel: str,
+                     registered_by_staff_id: int | None) -> tuple[int, int | None]:
+    # return code: 0 = booked, 1 = past time, 2 = slot is not free; the id is None if not booked
+    return call("sp_BookAppointment", patient_id, doctor_id, appointment_start, channel,
+                registered_by_staff_id, returns_id=True)
 # STORED PROCEDURES END
+
+# FUNCTIONS BEGIN
+def get_free_slots(doctor_id: int, from_date: date, to_date: date) -> list[Row]:
+    return query("SELECT * FROM dbo.fn_FreeSlots(?, ?, ?)", doctor_id, from_date, to_date)
+# FUNCTIONS END
