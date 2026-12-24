@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Staff - MediTrack{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Staff</h1>
+<a class="btn btn-primary mb-3" href="{{ url_for('staff.new') }}">New staff member</a>
+
+<table class="table table-striped bg-white">
+    <thead>
+    <tr><th>#</th><th>Name</th><th>Type</th><th>Specialty</th><th>Branch</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for s in staff %}
+    <tr>
+        <td>{{ s.StaffID }}</td>
+        <td>{{ s.Title }} {{ s.FirstName }} {{ s.LastName }}</td>
+        <td>{{ s.StaffType }}</td>
+        <td>{{ s.Specialty or '' }}</td>
+        <td>{{ s.Branch }}</td>
+        <td>{{ 'active' if s.IsActive else 'inactive' }}</td>
+        <td>
+            {% if s.IsActive %}
+            <form method="post" class="d-flex gap-2" onsubmit="return confirm('Deactivate this staff member?')"
+                  action="{{ url_for('staff.delete', staff_id=s.StaffID) }}">
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('staff.edit', staff_id=s.StaffID) }}">Edit</a>
+                <button class="btn btn-sm btn-outline-danger">Deactivate</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

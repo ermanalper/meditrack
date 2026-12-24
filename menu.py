@@ -2,6 +2,7 @@
 MENU = {
     "receptionist": [("Appointments", "appointments.index"), ("Patients", "patients.index")],
     "doctor": [("My appointments", "appointments.index"), ("My patients", "patients.my_patients")],
-    "clinic_manager": [("Dashboard", "dashboard.index"), ("Appointments", "appointments.index")],
+    "clinic_manager": [("Dashboard", "dashboard.index"), ("Appointments", "appointments.index"),
+                       ("Staff", "staff.index")],
     "patient": [("My appointments", "appointments.index")],
 }

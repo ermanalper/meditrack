@@ -47,7 +47,7 @@ def get_patient(patient_id: int) -> Row | None:
     return rows[0] if rows else None
 
 def get_doctors() -> list[Row]:
-    return query("""SELECT StaffID, Title, FirstName, LastName, Specialty FROM dbo.Staff
+    return query("""SELECT * FROM dbo.vw_StaffList
                     WHERE StaffType = 'doctor' AND IsActive = 1 ORDER BY FirstName, LastName""")
 
 def get_appointment(appointment_id: int) -> Row | None:
@@ -76,6 +76,13 @@ def get_critical_stock() -> list[Row]:
 
 def get_rescheduled_chains() -> list[Row]:
     return query("SELECT * FROM dbo.vw_RescheduledAppointmentsChain ORDER BY FirstAppointmentID, Level")
+
+def get_staff() -> list[Row]:
+    return query("SELECT * FROM dbo.vw_StaffList ORDER BY IsActive DESC, FirstName, LastName")
+
+def get_staff_member(staff_id: int) -> Row | None:
+    rows = query("SELECT * FROM dbo.vw_StaffList WHERE StaffID = ?", staff_id)
+    return rows[0] if rows else None
 # VIEWS END
 
 # STORED PROCEDURES BEGIN
@@ -131,6 +138,16 @@ def save_patient(patient_id: int | None, p: Row) -> tuple[int, int | None]:
 def delete_patient(patient_id: int) -> int:
     # return code: 0 = deleted, 2 = has appointments or policies, 3 = not found
     return call("sp_DeletePatient", patient_id)[0]
+
+def save_staff(staff_id: int | None, s: Row) -> tuple[int, int | None]:
+    # staff_id None = add; IdentityNo None on edit = keep the old number
+    # return code: 0 = saved, 1 = identity number is taken, 2 = branch manager cannot move, 3 = not found
+    return call("sp_SaveStaff", staff_id, s["IdentityNo"], s["FirstName"], s["LastName"], s["StaffType"],
+                s["Specialty"], s["Title"], s["Email"], s["HireDate"], s["BranchID"], returns_id=True)
+
+def delete_staff(staff_id: int) -> int:
+    # return code: 0 = deactivated, 1 = manages a branch, 2 = has upcoming appointments, 3 = not found or inactive
+    return call("sp_DeleteStaff", staff_id)[0]
 # STORED PROCEDURES END
 
 # FUNCTIONS BEGIN

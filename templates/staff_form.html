@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% set heading = "Edit staff member " ~ staff_id if staff_id else "New staff member" %}
+{% block title %}{{ heading }} - MediTrack{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">{{ heading }}</h1>
+
+<form method="post" class="row g-3">
+    <div class="col-md-4">
+        <label class="form-label" for="IdentityNo">Identity no</label>
+        <input class="form-control" id="IdentityNo" name="IdentityNo" value="{{ member.IdentityNo or '' }}"
+               maxlength="11" pattern="[0-9]{11}" title="11 digits"
+               {% if staff_id %}placeholder="Leave empty to keep it"{% else %}required{% endif %}>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="FirstName">First name</label>
+        <input class="form-control" id="FirstName" name="FirstName" value="{{ member.FirstName or '' }}" maxlength="50" required>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="LastName">Last name</label>
+        <input class="form-control" id="LastName" name="LastName" value="{{ member.LastName or '' }}" maxlength="50" required>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="Email">Email</label>
+        <input class="form-control" type="email" id="Email" name="Email" value="{{ member.Email or '' }}" maxlength="40" required>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="HireDate">Hire date</label>
+        <input class="form-control" type="date" id="HireDate" name="HireDate" value="{{ member.HireDate or '' }}" required>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="BranchID">Branch</label>
+        <select class="form-select" id="BranchID" name="BranchID" required>
+            <option value="">Choose</option>
+            {% for b in branches %}
+            <option value="{{ b.BranchID }}" {{ 'selected' if b.BranchID == member.BranchID }}>{{ b.BranchName }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="StaffType">Type</label>
+        <select class="form-select" id="StaffType" name="StaffType" required {{ 'disabled' if staff_id }}>
+            <option value="">Choose</option>
+            {% for t in staff_types %}
+            <option {{ 'selected' if t == member.StaffType }}>{{ t }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="Specialty">Specialty (doctors only)</label>
+        <input class="form-control" id="Specialty" name="Specialty" value="{{ member.Specialty or '' }}" maxlength="30">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="Title">Title (doctors only)</label>
+        <select class="form-select" id="Title" name="Title">
+            <option value="">None</option>
+            {% for t in titles %}
+            <option {{ 'selected' if t == member.Title }}>{{ t }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-12">
+        <button class="btn btn-primary">Save</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('staff.index') }}">Back</a>
+    </div>
+</form>
+{% endblock %}
