@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Appointments - MediTrack{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Appointments</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-3">
+        <label class="form-label" for="patient">Patient name</label>
+        <input class="form-control" id="patient" name="patient" value="{{ filters.patient or '' }}">
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="status">Status</label>
+        <select class="form-select" id="status" name="status">
+            <option value="">All</option>
+            {% for s in statuses %}
+            <option {{ 'selected' if s == filters.status }}>{{ s }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="from_date">From</label>
+        <input class="form-control" type="date" id="from_date" name="from_date" value="{{ filters.from_date or '' }}">
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="to_date">To</label>
+        <input class="form-control" type="date" id="to_date" name="to_date" value="{{ filters.to_date or '' }}">
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="sort">Sort</label>
+        <select class="form-select" id="sort" name="sort">
+            {% for s in ["date", "patient", "doctor", "status"] %}
+            <option {{ 'selected' if s == filters.sort }}>{{ s }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="direction">Order</label>
+        <select class="form-select" id="direction" name="direction">
+            {% for d in ["DESC", "ASC"] %}
+            <option {{ 'selected' if d == filters.direction }}>{{ d }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100">Search</button>
+    </div>
+</form>
+
+<table class="table table-striped bg-white">
+    <thead>
+    <tr><th>#</th><th>Date</th><th>Patient</th><th>Doctor</th><th>Branch</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+    <tr>
+        <td>{{ row.AppointmentID }}</td>
+        <td>{{ row.AppointmentStart.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td>{{ row.Patient }}</td>
+        <td>{{ row.Doctor }}</td>
+        <td>{{ row.Branch }}</td>
+        <td>{{ row.Status }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No appointments found.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<div class="d-flex gap-3 align-items-center">
+    {% if page > 1 %}
+    <a href="{{ url_for('appointments.index', page=page - 1, **filters) }}">Previous</a>
+    {% endif %}
+    <span>Page {{ page }} of {{ last_page }} ({{ total }} appointments)</span>
+    {% if page < last_page %}
+    <a href="{{ url_for('appointments.index', page=page + 1, **filters) }}">Next</a>
+    {% endif %}
+</div>
+{% endblock %}
