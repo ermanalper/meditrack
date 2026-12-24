@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Appointment {{ appointment.AppointmentID }} - MediTrack{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Appointment {{ appointment.AppointmentID }}</h1>
+
+<dl class="row">
+    <dt class="col-md-2">Patient</dt>
+    <dd class="col-md-10">{{ appointment.Patient }}</dd>
+    <dt class="col-md-2">Doctor</dt>
+    <dd class="col-md-10">{{ appointment.Doctor }} ({{ appointment.Branch }})</dd>
+    <dt class="col-md-2">Date</dt>
+    <dd class="col-md-10">{{ appointment.AppointmentStart.strftime("%Y-%m-%d %H:%M") }}</dd>
+    <dt class="col-md-2">Status</dt>
+    <dd class="col-md-10">{{ appointment.Status }}{% if appointment.CancelReason %} ({{ appointment.CancelReason }}){% endif %}</dd>
+</dl>
+
+{% if appointment.Status == "scheduled" %}
+<h2 class="h5 mt-4">Postpone</h2>
+{# another date: the old times are not valid, so the postpone form goes away #}
+<form method="get" class="row g-2 align-items-end mb-3" onchange="document.getElementById('postpone')?.remove()">
+    <div class="col-md-3">
+        <label class="form-label" for="day">New date</label>
+        <input class="form-control" type="date" id="day" name="day" value="{{ day or '' }}" required>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-outline-primary w-100">Show free slots</button>
+    </div>
+</form>
+<script>
+    // past days cannot be chosen (sv-SE writes the date as yyyy-mm-dd)
+    document.getElementById('day').min = new Date().toLocaleDateString('sv-SE');
+</script>
+
+{% if slots %}
+<form method="post" id="postpone" class="row g-2 align-items-end"
+      action="{{ url_for('appointments.postpone', appointment_id=appointment.AppointmentID) }}">
+    <div class="col-md-3">
+        <label class="form-label" for="start">New time</label>
+        <select class="form-select" id="start" name="start">
+            {% for s in slots %}
+            <option value="{{ s.SlotStart.isoformat() }}">{{ s.SlotStart.strftime("%H:%M") }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100">Postpone</button>
+    </div>
+</form>
+{% elif day %}
+<p>No free slots on this day.</p>
+{% endif %}
+
+<h2 class="h5 mt-4">Cancel</h2>
+<form method="post" class="row g-2 align-items-end" onsubmit="return confirm('Cancel this appointment?')"
+      action="{{ url_for('appointments.cancel', appointment_id=appointment.AppointmentID) }}">
+    <div class="col-md-3">
+        <label class="form-label" for="reason">Reason</label>
+        <select class="form-select" id="reason" name="reason">
+            {% for r in cancel_reasons %}
+            <option>{{ r }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-danger w-100">Cancel appointment</button>
+    </div>
+</form>
+{% endif %}
+{% endblock %}

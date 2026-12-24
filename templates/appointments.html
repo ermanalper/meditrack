@@ -51,7 +51,7 @@
 
 <table class="table table-striped bg-white">
     <thead>
-    <tr><th>#</th><th>Date</th><th>Patient</th><th>Doctor</th><th>Branch</th><th>Status</th></tr>
+    <tr><th>#</th><th>Date</th><th>Patient</th><th>Doctor</th><th>Branch</th><th>Status</th><th></th></tr>
     </thead>
     <tbody>
     {% for row in rows %}
@@ -62,9 +62,14 @@
         <td>{{ row.Doctor }}</td>
         <td>{{ row.Branch }}</td>
         <td>{{ row.Status }}</td>
+        <td>
+            {% if session.role == "receptionist" and row.Status == "scheduled" %}
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('appointments.manage', appointment_id=row.AppointmentID) }}">Manage</a>
+            {% endif %}
+        </td>
     </tr>
     {% else %}
-    <tr><td colspan="6">No appointments found.</td></tr>
+    <tr><td colspan="7">No appointments found.</td></tr>
     {% endfor %}
     </tbody>
 </table>

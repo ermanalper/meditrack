@@ -45,6 +45,10 @@ def get_patients() -> list[Row]:
 def get_doctors() -> list[Row]:
     return query("""SELECT StaffID, Title, FirstName, LastName, Specialty FROM dbo.Staff
                     WHERE StaffType = 'doctor' AND IsActive = 1 ORDER BY FirstName, LastName""")
+
+def get_appointment(appointment_id: int) -> Row | None:
+    rows = query("SELECT * FROM dbo.vw_AppointmentDetails WHERE AppointmentID = ?", appointment_id)
+    return rows[0] if rows else None
 # VIEWS END
 
 # STORED PROCEDURES BEGIN
@@ -80,6 +84,15 @@ def book_appointment(patient_id: int, doctor_id: int, appointment_start: datetim
     # return code: 0 = booked, 1 = past time, 2 = slot is not free; the id is None if not booked
     return call("sp_BookAppointment", patient_id, doctor_id, appointment_start, channel,
                 registered_by_staff_id, returns_id=True)
+
+def postpone_appointment(appointment_id: int, new_start: datetime) -> tuple[int, int | None]:
+    # return code: 0 = postponed, 1 = past time, 2 = slot is not free, 3 = not found or not scheduled
+    # the id is the new appointment; the old one is cancelled
+    return call("sp_PostponeAppointment", appointment_id, new_start, returns_id=True)
+
+def cancel_appointment(appointment_id: int, reason: str) -> int:
+    # return code: 0 = cancelled, 1 = invalid reason, 3 = not found or not scheduled
+    return call("sp_CancelAppointment", appointment_id, reason)[0]
 # STORED PROCEDURES END
 
 # FUNCTIONS BEGIN
