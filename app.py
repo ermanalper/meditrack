@@ -1,11 +1,49 @@
-from flask import Flask
+from flask import Flask, flash, redirect, render_template, request, url_for
 
+import config
+import db
+from auth import get_current_user, login_required, login_user, logout_user, verify_password
+from menu import MENU
+from routes import appointments
 app = Flask(__name__)
+app.secret_key = config.SECRET_KEY
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"  # other sites cannot send forms as our user
+app.register_blueprint(appointments.bp)
 
 
-@app.route('/')
-def hello_world():  # put application's code here
-    return 'Hello World!'
+@app.context_processor
+def add_menu():
+    # every template can use "menu"
+    return {"menu": MENU.get(get_current_user().role, [])}
+
+@app.get("/")
+@login_required
+def home():
+    user = get_current_user()
+    if user.role in MENU:
+        return redirect(url_for(MENU[user.role][0][1]))
+    return render_template("home.html", user=user)
+@app.get("/login")
+def login():
+    return render_template("login.html")
+
+
+@app.post("/login")
+def login_post():
+    row = db.get_user(request.form["username"].strip())
+    if row is None or not row["IsActive"] or not verify_password(request.form["password"], row):
+        flash("Wrong username or password.")
+        return redirect(url_for("login"))
+
+    db.record_login(row["UserID"]) # to update LastLoginAt
+    login_user(row["UserID"], row["Username"], row["Role"], row["StaffID"], row["PatientID"])
+    return redirect(url_for("home"))
+
+
+@app.post("/logout")
+def logout():
+    logout_user()
+    return redirect(url_for("login"))
 
 
 if __name__ == '__main__':

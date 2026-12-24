@@ -1,3 +1,5 @@
+import hashlib
+import hmac
 from functools import wraps
 
 from flask import session, redirect, url_for, abort
@@ -5,7 +7,12 @@ from flask import session, redirect, url_for, abort
 from user_schema import User
 
 
-def login_user(user_id: int, username: str, role:str, staff_id: int = -1, patient_id: int = -1) -> None:
+def verify_password(password: str, row: dict) -> bool:
+    # same formula as 03_data.sql: SHA2_512(salt + password as nvarchar)
+    digest = hashlib.sha512(row["PasswordSalt"] + password.encode("utf-16-le")).digest()
+    return hmac.compare_digest(digest, row["PasswordHash"])
+
+def login_user(user_id: int, username: str, role:str, staff_id: int | None = None, patient_id: int | None = None) -> None:
     session.clear()
     session["user_id"] = user_id
     session["username"] = username
@@ -29,7 +36,7 @@ def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if "user_id" not in session:
-            return redirect(url_for("login")) # TODO login page
+            return redirect(url_for("login"))
         return f(*args, **kwargs)
     return decorated_function
 
@@ -38,7 +45,7 @@ def role_required(*allowed_roles):
         @wraps(f)
         def decorated_function(*args, **kwargs):
             if "user_id" not in session:
-                return redirect(url_for("login")) # TODO login page
+                return redirect(url_for("login"))
             if session.get("role") not in allowed_roles:
                 abort(403)  # Forbidden
             return f(*args, **kwargs)
