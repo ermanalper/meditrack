@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My patients - MediTrack{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">My patients</h1>
+
+<table class="table table-striped bg-white">
+    <thead>
+    <tr><th>#</th><th>Name</th><th>Age</th><th>Sex</th><th>Blood type</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for p in patients %}
+    <tr>
+        <td>{{ p.PatientID }}</td>
+        <td>{{ p.FirstName }} {{ p.LastName }}</td>
+        <td>{{ p.Age }}</td>
+        <td>{{ p.Sex }}</td>
+        <td>{{ p.BloodType or '' }}</td>
+        <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('patients.history', patient_id=p.PatientID) }}">History</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No patients found.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

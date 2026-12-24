@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.FirstName }} {{ patient.LastName }} - MediTrack{% endblock %}
+{% block content %}
+<h1 class="h4">{{ patient.FirstName }} {{ patient.LastName }}</h1>
+<p>Age {{ patient.Age }}, sex {{ patient.Sex }}, blood type {{ patient.BloodType or 'unknown' }}</p>
+
+<table class="table table-striped bg-white">
+    <thead>
+    <tr><th>Date</th><th>Type</th><th>Record</th><th>Detail</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for r in records %}
+    <tr>
+        <td>{{ r.RecordDate.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td>{{ r.RecordType }}</td>
+        <td>{{ r.Title or '' }}</td>
+        <td>{{ r.Detail or '' }}</td>
+        <td>{% if r.Flag %}<span class="badge text-bg-danger">{{ r.Flag }}</span>{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">No records yet.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+<a class="btn btn-outline-secondary" href="{{ url_for('patients.my_patients') }}">Back</a>
+{% endblock %}

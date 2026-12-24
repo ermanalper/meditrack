@@ -4,7 +4,7 @@ import pyodbc
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 import db
-from auth import role_required
+from auth import get_current_user, role_required
 
 bp = Blueprint("patients", __name__)
 
@@ -60,6 +60,21 @@ def delete(patient_id):
     else:
         flash("This patient does not exist any more.")
     return redirect(url_for("patients.index"))
+
+
+@bp.get("/my-patients")
+@role_required("doctor")
+def my_patients():
+    return render_template("my_patients.html", patients=db.get_doctor_patients(get_current_user().staff_id))
+
+
+@bp.get("/my-patients/<int:patient_id>")
+@role_required("doctor")
+def history(patient_id):
+    patient = db.get_doctor_patient(get_current_user().staff_id, patient_id)
+    if patient is None:
+        abort(403)  # not a patient of this doctor
+    return render_template("patient_history.html", patient=patient, records=db.get_patient_history(patient_id))
 
 
 def show_form(patient_id, patient):

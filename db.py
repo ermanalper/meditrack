@@ -53,6 +53,14 @@ def get_doctors() -> list[Row]:
 def get_appointment(appointment_id: int) -> Row | None:
     rows = query("SELECT * FROM dbo.vw_AppointmentDetails WHERE AppointmentID = ?", appointment_id)
     return rows[0] if rows else None
+
+def get_doctor_patients(doctor_id: int) -> list[Row]:
+    return query("SELECT * FROM dbo.vw_DoctorPatients WHERE DoctorID = ? ORDER BY FirstName, LastName", doctor_id)
+
+def get_doctor_patient(doctor_id: int, patient_id: int) -> Row | None:
+    # None = this patient is not a patient of this doctor
+    rows = query("SELECT * FROM dbo.vw_DoctorPatients WHERE DoctorID = ? AND PatientID = ?", doctor_id, patient_id)
+    return rows[0] if rows else None
 # VIEWS END
 
 # STORED PROCEDURES BEGIN
@@ -113,4 +121,7 @@ def delete_patient(patient_id: int) -> int:
 # FUNCTIONS BEGIN
 def get_free_slots(doctor_id: int, from_date: date, to_date: date) -> list[Row]:
     return query("SELECT * FROM dbo.fn_FreeSlots(?, ?, ?)", doctor_id, from_date, to_date)
+
+def get_patient_history(patient_id: int) -> list[Row]:
+    return query("SELECT * FROM dbo.fn_PatientHistory(?) ORDER BY RecordDate DESC, ExaminationID", patient_id)
 # FUNCTIONS END
