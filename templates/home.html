@@ -1,5 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
-<h1 class="h4">Welcome, {{ user.username }}</h1>
-<p>Your role: {{ user.role }}</p>
+<div class="d-flex flex-wrap align-items-center gap-4 p-4" style="background: var(--mt-cream); border-radius: 24px;">
+    <img src="{{ url_for('static', filename='img/welcome.svg') }}" alt="" style="width: 140px; height: 140px;">
+    <div>
+        <h1 class="h4">Welcome, {{ user.username }}</h1>
+        <p class="mb-0" style="color: var(--mt-text-soft);">Your role: {{ user.role }}</p>
+    </div>
+</div>
 {% endblock %}

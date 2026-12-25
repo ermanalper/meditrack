@@ -1,12 +1,38 @@
 {% extends "base.html" %}
 {% block title %}Log in - MediTrack{% endblock %}
+{% block head %}
+<style>
+    .mt-login { max-width: 960px; margin: 1.5rem auto 0; background: #fff; border: 1px solid var(--mt-border);
+        border-radius: 28px; overflow: hidden; box-shadow: 0 24px 60px -36px rgba(0, 77, 73, .45); }
+    .mt-login-art { background: var(--mt-cream); padding: 2.5rem 2.25rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .mt-login-art h2 { font-size: 2.1rem; line-height: 1.15; margin-bottom: .75rem; }
+    .mt-login-art p { color: var(--mt-text-soft); margin-bottom: 1.5rem; max-width: 22rem; }
+    .mt-login-art img { width: 100%; max-width: 360px; align-self: center; }
+    .mt-login-form { padding: 2.75rem 2.5rem; display: flex; flex-direction: column; justify-content: center; }
+    .mt-login-form h1 { font-size: 1.75rem; margin-bottom: .35rem; }
+    .mt-login-form .mt-hint { color: var(--mt-text-soft); margin-bottom: 1.75rem; }
+    .mt-login-form .btn { padding: .65rem 1.25rem; }
+</style>
+{% endblock %}
 {% block content %}
-<form method="post" class="card card-body mx-auto" style="max-width: 24rem">
-    <h1 class="h4 mb-3">Log in</h1>
-    <label class="form-label" for="username">Username</label>
-    <input class="form-control mb-3" id="username" name="username" autocomplete="username" required autofocus>
-    <label class="form-label" for="password">Password</label>
-    <input class="form-control mb-3" id="password" name="password" type="password" autocomplete="current-password" required>
-    <button class="btn btn-primary">Log in</button>
-</form>
+<div class="mt-login row g-0">
+    <div class="col-md-6 mt-login-art">
+        <div>
+            <h2>Care that runs on time.</h2>
+            <p>Appointments, patients, stock and billing of every branch in one place.</p>
+        </div>
+        <img src="{{ url_for('static', filename='img/login-illustration.svg') }}" alt="">
+    </div>
+    <div class="col-md-6 mt-login-form">
+        <form method="post">
+            <h1>Welcome back</h1>
+            <p class="mt-hint">Log in with your MediTrack account.</p>
+            <label class="form-label" for="username">Username</label>
+            <input class="form-control mb-3" id="username" name="username" autocomplete="username" required autofocus>
+            <label class="form-label" for="password">Password</label>
+            <input class="form-control mb-4" id="password" name="password" type="password" autocomplete="current-password" required>
+            <button class="btn btn-primary w-100">Log in</button>
+        </form>
+    </div>
+</div>
 {% endblock %}
