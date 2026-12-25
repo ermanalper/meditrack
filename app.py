@@ -1,4 +1,5 @@
 from flask import Flask, flash, redirect, render_template, request, url_for
+from routes import appointments, audit, dashboard, patients, purchasing, staff
 
 import config
 import db
@@ -13,6 +14,7 @@ app.register_blueprint(patients.bp)
 app.register_blueprint(dashboard.bp)
 app.register_blueprint(staff.bp)
 app.register_blueprint(audit.bp)
+app.register_blueprint(purchasing.bp)
 
 
 @app.context_processor

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Critical stock - MediTrack{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Critical stock</h1>
+<p class="text-muted">Items under their critical level in every branch, with the cheapest supplier.</p>
+
+<table class="table table-striped bg-white">
+    <thead>
+    <tr><th>Branch</th><th>Item</th><th>On hand</th><th>Critical level</th><th>On order</th>
+        <th>Needs order</th><th>Cheapest supplier</th><th>Unit price</th><th>Lead time</th></tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+    <tr>
+        <td>{{ r.Branch }}</td>
+        <td>{{ r.Item }}</td>
+        <td>{{ r.QuantityOnHand }} {{ r.Unit }}</td>
+        <td>{{ r.CriticalLevel }}</td>
+        <td>{{ r.OnOrderQty }}</td>
+        <td>{% if r.NeedsOrder %}<span class="badge bg-danger">yes</span>{% else %}no{% endif %}</td>
+        <td>{{ r.Supplier or 'no supplier' }}</td>
+        <td>{{ r.UnitPrice if r.UnitPrice is not none else '-' }}</td>
+        <td>{{ r.LeadTimeDays ~ ' days' if r.LeadTimeDays is not none else '-' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9">No item is under its critical level.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

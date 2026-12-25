@@ -1,6 +1,7 @@
 from contextlib import closing
 from datetime import date, datetime
 from typing import Any
+from decimal import Decimal
 
 import pyodbc
 from flask import has_request_context, session
@@ -98,6 +99,25 @@ def get_audit_log(operation: str | None, record_id: str | None, changed_by: str 
                       AND (@by IS NULL OR ChangedBy = @by) AND (@from IS NULL OR ChangedAt >= @from)
                       AND (@to IS NULL OR ChangedAt < DATEADD(day, 1, @to))
                     ORDER BY AuditID DESC""", operation, record_id, changed_by, from_date, to_date)
+
+
+def get_open_order_lines() -> list[Row]:
+    # lines of the orders that can still be received
+    return query("""SELECT * FROM dbo.vw_PurchaseOrderLines
+                    WHERE Status IN ('sent', 'partially_received')
+                    ORDER BY ExpectedDate, PurchaseOrderID, Item""")
+
+def get_order_line(order_id: int, item_id: int) -> Row | None:
+    rows = query("SELECT * FROM dbo.vw_PurchaseOrderLines WHERE PurchaseOrderID = ? AND ItemID = ?",
+                 order_id, item_id)
+    return rows[0] if rows else None
+
+def get_suppliers() -> list[Row]:
+    return query("SELECT * FROM dbo.vw_SupplierList ORDER BY Name")
+
+def get_supplier(supplier_id: int) -> Row | None:
+    rows = query("SELECT * FROM dbo.vw_SupplierList WHERE SupplierID = ?", supplier_id)
+    return rows[0] if rows else None
 # VIEWS END
 
 # STORED PROCEDURES BEGIN
@@ -163,6 +183,22 @@ def save_staff(staff_id: int | None, s: Row) -> tuple[int, int | None]:
 def delete_staff(staff_id: int) -> int:
     # return code: 0 = deactivated, 1 = manages a branch, 2 = has upcoming appointments, 3 = not found or inactive
     return call("sp_DeleteStaff", staff_id)[0]
+
+
+def receive_order(order_id: int, item_id: int, qty: Decimal) -> int:
+    # return code: 0 = received, 1 = order is not open, 2 = item is not in the order
+    # more than the remaining quantity breaks CK_PurchaseOrderLine_ValidReceivedQty:
+    # the procedure rolls back and raises pyodbc.IntegrityError
+    return call("sp_ReceiveOrder", order_id, item_id, qty)[0]
+
+def save_supplier(supplier_id: int | None, s: Row) -> tuple[int, int | None]:
+    # supplier_id None = add; return code: 0 = saved, 1 = tax number is taken, 3 = not found
+    return call("sp_SaveSupplier", supplier_id, s["Name"], s["TaxNo"], s["Email"], s["Street"],
+                s["District"], s["City"], s["PostalCode"], returns_id=True)
+
+def delete_supplier(supplier_id: int) -> int:
+    # return code: 0 = deleted, 2 = has items or orders, 3 = not found
+    return call("sp_DeleteSupplier", supplier_id)[0]
 # STORED PROCEDURES END
 
 # FUNCTIONS BEGIN

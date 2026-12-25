@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Purchase orders - MediTrack{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Purchase orders to receive</h1>
+
+<table class="table table-striped bg-white align-middle">
+    <thead>
+    <tr><th>Order</th><th>Expected</th><th>Status</th><th>Supplier</th><th>Branch</th><th>Item</th>
+        <th>Ordered</th><th>Received</th><th>Remaining</th><th>Receive now</th></tr>
+    </thead>
+    <tbody>
+    {% for l in lines %}
+    <tr>
+        <td>{{ l.PurchaseOrderID }}</td>
+        <td>{{ l.ExpectedDate or '-' }}</td>
+        <td>{{ l.Status }}</td>
+        <td>{{ l.Supplier }}</td>
+        <td>{{ l.Branch }}</td>
+        <td>{{ l.Item }}</td>
+        <td>{{ l.OrderedQty }} {{ l.Unit }}</td>
+        <td>{{ l.ReceivedQty }}</td>
+        <td>{{ l.RemainingQty }}</td>
+        <td>
+            {% if l.RemainingQty > 0 %}
+            {# no max here on purpose: the database checks the limit and the page shows the rollback #}
+            <form method="post" class="d-flex gap-2"
+                  action="{{ url_for('purchasing.receive', order_id=l.PurchaseOrderID, item_id=l.ItemID) }}">
+                <input class="form-control form-control-sm" style="width: 7rem" type="number" name="qty"
+                       step="0.01" min="0.01" required>
+                <button class="btn btn-sm btn-primary">Receive</button>
+            </form>
+            {% else %}complete{% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="10">No open purchase order.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

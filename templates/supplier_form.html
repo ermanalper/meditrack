@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% set heading = "Edit supplier " ~ supplier_id if supplier_id else "New supplier" %}
+{% block title %}{{ heading }} - MediTrack{% endblock %}
+
+{% macro text(name, label, max, required=true, type="text", pattern=none, hint=none) %}
+<div class="col-md-4">
+    <label class="form-label" for="{{ name }}">{{ label }}</label>
+    <input class="form-control" type="{{ type }}" id="{{ name }}" name="{{ name }}" maxlength="{{ max }}"
+           value="{{ supplier[name] or '' }}" {{ 'required' if required }}
+           {% if pattern %}pattern="{{ pattern }}" title="{{ hint }}"{% endif %}>
+</div>
+{% endmacro %}
+
+{% block content %}
+<h1 class="h4 mb-3">{{ heading }}</h1>
+
+<form method="post" class="row g-3">
+    {{ text("Name", "Name", 100) }}
+    {{ text("TaxNo", "Tax no", 10, pattern="[0-9]{10}", hint="10 digits") }}
+    {{ text("Email", "Email (optional)", 50, required=false, type="email") }}
+    {{ text("Street", "Street", 100) }}
+    {{ text("District", "District", 50) }}
+    {{ text("City", "City", 50) }}
+    {{ text("PostalCode", "Postal code", 10) }}
+    <div class="col-12">
+        <button class="btn btn-primary">Save</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('purchasing.suppliers') }}">Back</a>
+    </div>
+</form>
+{% endblock %}

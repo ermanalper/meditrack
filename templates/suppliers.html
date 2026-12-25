@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Suppliers - MediTrack{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Suppliers</h1>
+<a class="btn btn-primary mb-3" href="{{ url_for('purchasing.new_supplier') }}">New supplier</a>
+
+<table class="table table-striped bg-white">
+    <thead>
+    <tr><th>#</th><th>Name</th><th>Tax no</th><th>Email</th><th>Phones</th><th>City</th>
+        <th>Items</th><th>Orders</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for s in suppliers %}
+    <tr>
+        <td>{{ s.SupplierID }}</td>
+        <td>{{ s.Name }}</td>
+        <td>{{ s.TaxNo }}</td>
+        <td>{{ s.Email or '' }}</td>
+        <td>{{ s.Phones or '' }}</td>
+        <td>{{ s.City }}</td>
+        <td>{{ s.Items }}</td>
+        <td>{{ s.Orders }}</td>
+        <td>
+            <form method="post" class="d-flex gap-2" onsubmit="return confirm('Delete this supplier?')"
+                  action="{{ url_for('purchasing.delete_supplier', supplier_id=s.SupplierID) }}">
+                <a class="btn btn-sm btn-outline-primary"
+                   href="{{ url_for('purchasing.edit_supplier', supplier_id=s.SupplierID) }}">Edit</a>
+                <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9">No suppliers found.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

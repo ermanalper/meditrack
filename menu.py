@@ -5,4 +5,6 @@ MENU = {
     "clinic_manager": [("Dashboard", "dashboard.index"), ("Appointments", "appointments.index"),
                        ("Staff", "staff.index"), ("Audit log", "audit.index")],
     "patient": [("My appointments", "appointments.index")],
+    "purchasing_officer": [("Critical stock", "purchasing.critical_stock"),
+                           ("Purchase orders", "purchasing.orders"), ("Suppliers", "purchasing.suppliers")],
 }
