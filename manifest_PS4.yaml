@@ -1,0 +1,85 @@
+# CSE3055 Term Project - Step #4 manifest (DRAFT: replace with the student-kit template if one is published,
+# keeping these values).
+step: PS4
+group_no: "G30"
+grrep_student_id: "150123002"
+database_name: CSE3055_150123002   # built with the submitted Step #3 00_run_all.sql; Step #4 makes no database changes
+members:
+  - {student_id: "150123002", name: "Ali Faik Aksoy", email: "TODO"}
+  - {student_id: "150125826", name: "Erman Alper", email: "ermanalper6@gmail.com"}
+  - {student_id: "150123012", name: "Arda Cenker Karagöz", email: "TODO"}
+
+stack:
+  language: "Python 3.14"
+  framework: "Flask 3.1.3 (Jinja2 templates, Bootstrap 5.3 from CDN)"
+  db_driver: "pyodbc 5.5.0 with Microsoft ODBC Driver 18 for SQL Server"
+  config: "python-dotenv 1.2.4 (.env file, not submitted; src/.env.example lists the keys)"
+  database: "SQL Server 2022 (16.0)"
+
+run_steps:          # from inside src/ ; details in src/README.md
+  - "build the database: run 00_run_all.sql of Step #3 (sqlcmd, from inside its sql folder)"
+  - "python3 -m venv .venv && source .venv/bin/activate      (Windows: .venv\\Scripts\\activate)"
+  - "pip install flask pyodbc python-dotenv"
+  - "copy .env.example to .env and set DB_CONNECTION (ODBC connection string) and SECRET_KEY"
+  - "flask --app app run"
+  - "open http://127.0.0.1:5000"
+
+demo_accounts:      # password of every demo account: Demo2026!  (salted SHA2_512 hash in UserAccount)
+  - {role: receptionist, username: "ayse.celik"}
+  - {role: doctor, username: "ahmet.yilmaz"}
+  - {role: clinic_manager, username: "hakan.ozturk"}     # admin role: the only role with the audit screen
+  - {role: purchasing_officer, username: "emre.aydin"}
+  - {role: patient, username: "sinan.cetin"}
+
+screens:            # screen -> roles -> procedures / views / functions; every data change goes through a procedure
+  - {screen: "Login", roles: [all], uses: ["UserAccount (salt and hash)", "P13 sp_RecordLogin"]}
+  - {screen: "Appointment search", roles: [receptionist, clinic_manager, doctor, patient], uses: ["P7 sp_SearchAppointments"]}
+  - {screen: "New appointment", roles: [receptionist], uses: ["V6 vw_PatientsWoIdNo", "V12 vw_StaffList", "F3 fn_FreeSlots", "P1 sp_BookAppointment"]}
+  - {screen: "Manage appointment (postpone, cancel)", roles: [receptionist], uses: ["V10 vw_AppointmentDetails", "F3 fn_FreeSlots", "P2 sp_PostponeAppointment", "P14 sp_CancelAppointment"]}
+  - {screen: "Patients", roles: [receptionist], crud: true, uses: ["V6 vw_PatientsWoIdNo", "P15 sp_SavePatient", "P16 sp_DeletePatient"]}
+  - {screen: "My patients and patient history", roles: [doctor], uses: ["V11 vw_DoctorPatients", "F2 fn_PatientHistory"]}
+  - {screen: "Staff", roles: [clinic_manager], crud: true, uses: ["V12 vw_StaffList", "P17 sp_SaveStaff", "P18 sp_DeleteStaff"]}
+  - {screen: "Dashboard", roles: [clinic_manager], uses: ["V8 vw_BranchAppointmentsSummary", "V3 vw_MonthlyIncome", "V2 vw_CriticalStock", "V7 vw_RescheduledAppointmentsChain"]}
+  - {screen: "Audit log", roles: [clinic_manager], uses: ["V13 vw_AuditLog"]}
+  - {screen: "Critical stock", roles: [purchasing_officer], uses: ["V2 vw_CriticalStock"]}
+  - {screen: "Purchase orders (receive goods)", roles: [purchasing_officer], uses: ["V14 vw_PurchaseOrderLines", "P4 sp_ReceiveOrder"]}
+  - {screen: "Suppliers", roles: [purchasing_officer], crud: true, uses: ["V15 vw_SupplierList", "P19 sp_SaveSupplier", "P20 sp_DeleteSupplier"]}
+
+crud_modules: [Patients, Staff, Suppliers, Appointments]   # Appointments have soft delete (cancel)
+workflows:          # transactional; the screen shows the committed and the rolled-back result
+  - {id: W1, name: "Booking an appointment", procedure: "P1 sp_BookAppointment"}
+  - {id: W2, name: "Postponing an appointment", procedure: "P2 sp_PostponeAppointment"}
+  - {id: W3, name: "Receiving a purchase order", procedure: "P4 sp_ReceiveOrder (T4 increases the stock)"}
+search: "Appointment search (P7)"
+dashboard_views: [V8, V3, V2, V7]
+audit_screen: "Audit log (clinic_manager only, filters: operation, record id, user, date range)"
+
+work_split:
+  "150125826": "project structure, login and roles, appointment screens, patients, staff, dashboard, audit log, doctor's patients and history"
+  "150123012": "purchasing officer screens (critical stock, receiving purchase orders, suppliers), Step #4 report"
+  "150123002": "TODO: group decision"
+
+# ---------------------------------------------------------------------------------------------------------------
+ai_used: true
+ai_use:
+  - tool: "Claude (Anthropic)"
+    where: "src/routes/purchasing.py, src/templates/critical_stock.html, purchase_orders.html, suppliers.html, supplier_form.html, the purchasing functions in src/db.py"
+    purpose: "first draft of the purchasing officer screens, following the structure of the existing patient and staff screens"
+    member: "150123012"
+    how_checked: "the screens were run against the database with the demo account; committed and rolled-back receiving, adding, editing and deleting suppliers and the error messages were tried by hand"
+  - tool: "Claude (Anthropic)"
+    where: "PS4_report sections 1-6"
+    purpose: "first draft of the text from the source code"
+    member: "150123012"
+    how_checked: "each statement was compared with the source code; the group edited the report"
+  - tool: "Claude (Anthropic)"
+    where: "Web HTML"
+    purpose: "Design the graphical interface"
+    member: "150125826"
+    how_checked: "Surfed through all pages and see if everything looked good"
+statement: >-
+  We declare that every use of AI tools in this submission is listed above, that everything not listed is our own
+  work, and that every member of the group understands and can explain and modify every part of this submission
+  without AI help. We understand that undeclared AI use, or a project essentially produced by an AI tool, is treated
+  as cheating.
+statement_accepted_by: ["150125826", "150123012"]   # TODO: 150123002 (group decision)
