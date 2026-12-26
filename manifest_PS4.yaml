@@ -58,7 +58,7 @@ audit_screen: "Audit log (clinic_manager only, filters: operation, record id, us
 work_split:
   "150125826": "project structure, login and roles, appointment screens, patients, staff, dashboard, audit log, doctor's patients and history"
   "150123012": "purchasing officer screens (critical stock, receiving purchase orders, suppliers), Step #4 report"
-  "150123002": "TODO: group decision"
+  "150123002": "did not take part in Step #4; his share was split between 150123012 and 150125826 (course assistant informed and approved on 24 Dec 2026)"
 
 # ---------------------------------------------------------------------------------------------------------------
 ai_used: true
@@ -83,4 +83,4 @@ statement: >-
   work, and that every member of the group understands and can explain and modify every part of this submission
   without AI help. We understand that undeclared AI use, or a project essentially produced by an AI tool, is treated
   as cheating.
-statement_accepted_by: ["150125826", "150123012"]   # TODO: 150123002 (group decision)
+statement_accepted_by: ["150125826", "150123012"]   # 150123002 did not take part in Step #4 and cannot accept the statement
