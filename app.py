@@ -52,5 +52,18 @@ def logout():
     return redirect(url_for("login"))
 
 
+ERRORS = {
+    403: "You do not have permission to open this page.",
+    404: "This page or record does not exist.",
+    500: "Something went wrong on our side. Please try again later.",
+}
+
+@app.errorhandler(403)
+@app.errorhandler(404)
+@app.errorhandler(500)
+def show_error(error):
+    return render_template("error.html", message=ERRORS[error.code]), error.code
+
+
 if __name__ == '__main__':
     app.run()
